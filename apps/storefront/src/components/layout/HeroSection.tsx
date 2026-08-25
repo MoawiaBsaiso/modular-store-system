@@ -92,7 +92,7 @@ export function HeroSection({ ready }: Props) {
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
             backgroundClip: 'text',
-          }}>في  واحد</span>
+          }}>في مكان واحد</span>
         </div>
       </h1>
 
