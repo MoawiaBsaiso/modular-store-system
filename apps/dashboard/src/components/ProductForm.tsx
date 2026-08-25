@@ -36,6 +36,7 @@ export function ProductForm({ onSubmit }: Props) {
   const [isLoading, setLoading] = useState(false)
   const [isSuccess, setSuccess] = useState(false)
   const [storageId, setStorageId] = useState<string | null>(null)
+  const [uploadKey, setUploadKey]   = useState(0)
 
   // Resolve storageId to a public URL — skip if no storageId yet
   const imageUrl = useQuery(
@@ -72,6 +73,7 @@ export function ProductForm({ onSubmit }: Props) {
 
       setForm(EMPTY)
       setStorageId(null)
+      setUploadKey(k => k + 1)
       setSuccess(true)
       setTimeout(() => setSuccess(false), 2200)
     } finally {
@@ -97,7 +99,7 @@ export function ProductForm({ onSubmit }: Props) {
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
 
         {/* Image Upload */}
-        <ImageUpload onUpload={setStorageId} />
+        <ImageUpload key={uploadKey} onUpload={setStorageId} />
 
         {/* Title */}
         <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
