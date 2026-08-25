@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { Authenticated, Unauthenticated } from 'convex/react'
 import { SignInButton, UserButton } from '@clerk/clerk-react'
 import { ThemeToggle } from '@modular/ui'
 import { ProductForm } from './components/ProductForm'
+import { EditProductModal } from './components/EditProductModal'
 import { useProducts } from './hooks/useProducts'
 import { useOrders } from './hooks/useOrders'
 import type { Order, Product } from './types'
@@ -21,8 +23,9 @@ const STATUS_CONFIG: Record<string, { label: string; bg: string; color: string }
 export default function App() {
   // نستخدم الـ hooks اللي بنينا بدل ما نكتب useQuery/useMutation مباشرة
   // هيك الـ App.tsx يبقى نظيف ومش فيه منطق Convex
-  const { products, isLoading: productsLoading, createProduct } = useProducts()
+  const { products, isLoading: productsLoading, createProduct, updateProduct, removeProduct } = useProducts()
   const { orders, isLoading: ordersLoading, updateOrderStatus, stats } = useOrders()
+  const [editingProduct, setEditingProduct] = useState<import('./types').Product | null>(null)
 
   return (
     <div style={{
@@ -159,7 +162,7 @@ export default function App() {
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                     <thead>
                       <tr style={{ background: 'var(--salis-bg-surface)' }}>
-                        {['المنتج', 'SKU', 'السعر', 'المخزون'].map(h => (
+                        {['المنتج', 'SKU', 'السعر', 'المخزون', ''].map(h => (
                           <th key={h} style={{
                             padding: '10px 16px', textAlign: 'right',
                             fontSize: '11px', fontWeight: 600,
@@ -190,6 +193,34 @@ export default function App() {
                             }}>
                               {p.stock} قطعة
                             </span>
+                          </td>
+                          <td style={{ padding: '12px 16px' }}>
+                            <div style={{ display: 'flex', gap: '6px' }}>
+                              <button
+                                onClick={() => setEditingProduct(p)}
+                                style={{
+                                  padding: '5px 12px', borderRadius: '6px',
+                                  border: '1px solid var(--salis-border)',
+                                  background: 'var(--salis-bg-surface)',
+                                  color: 'var(--salis-text-secondary)',
+                                  fontSize: '12px', fontWeight: 600, cursor: 'pointer',
+                                }}
+                              >
+                                تعديل
+                              </button>
+                              <button
+                                onClick={() => { if (confirm(`حذف "${p.title}"؟`)) removeProduct(p._id) }}
+                                style={{
+                                  padding: '5px 12px', borderRadius: '6px',
+                                  border: '1px solid #FECACA',
+                                  background: '#FEE2E2',
+                                  color: '#991B1B',
+                                  fontSize: '12px', fontWeight: 600, cursor: 'pointer',
+                                }}
+                              >
+                                حذف
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -304,6 +335,13 @@ export default function App() {
           </div>
 
         </div>
+      {/* Edit Product Modal */}
+      <EditProductModal
+        product={editingProduct}
+        onSave={async (id, data) => { await updateProduct(id, data) }}
+        onClose={() => setEditingProduct(null)}
+      />
+
       </Authenticated>
     </div>
   )

@@ -43,3 +43,25 @@ export const create = mutation({
     return productId;
   },
 });
+export const update = mutation({
+  args: {
+    id: v.id("products"),
+    title: v.optional(v.string()),
+    description: v.optional(v.string()),
+    price: v.optional(v.number()),
+    category: v.optional(v.string()),
+    stock: v.optional(v.number()),
+    sku: v.optional(v.string()),
+    images: v.optional(v.array(v.string())),
+  },
+  handler: async (ctx, { id, ...fields }) => {
+    await ctx.db.patch(id, fields)
+  },
+})
+
+export const remove = mutation({
+  args: { id: v.id("products") },
+  handler: async (ctx, args) => {
+    await ctx.db.delete(args.id)
+  },
+})
