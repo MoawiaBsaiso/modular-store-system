@@ -12,9 +12,6 @@ export interface InputFieldProps extends React.InputHTMLAttributes<HTMLInputElem
 export const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
   ({ label, error, hint, id, style, ...props }, ref) => {
     const [isFocused, setIsFocused] = React.useState(false)
-    const [hasValue, setHasValue] = React.useState(
-      Boolean(props.value || props.defaultValue)
-    )
 
     
     return (
@@ -48,11 +45,9 @@ export const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
           }}
           onBlur={e => {
             setIsFocused(false)
-            setHasValue(Boolean(e.target.value))
             props.onBlur?.(e)
           }}
           onChange={e => {
-            setHasValue(Boolean(e.target.value))
             props.onChange?.(e)
           }}
           style={{
